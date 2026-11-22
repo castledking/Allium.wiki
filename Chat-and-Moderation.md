@@ -1,64 +1,56 @@
-# Chat and Moderation
+# Chat, Moderation & ModGuard
 
-Allium replaces traditional text formatters with a modern, high-performance chat engine powered by **Kyori Adventure** and **MiniMessage**, complete with packet-level message deletion, isolated channels, and a modular filter suite.
-
----
-
-## MiniMessage Formatting & Colors
-
-Allium supports modern MiniMessage tags, legacy color codes (`&` / `§`), hex RGB codes (`&#RRGGBB`), and dynamic gradients.
-
-### Gradients and Phases
-- Simple gradient: `<gradient:#ff0000:#0000ff>This text is a gradient</gradient>`
-- Animated phase gradients: `#phase-mm-g#` and `#-phase-mm-g#` can be referenced in player display names and tab lists to generate continuous color shifts across server ticks.
-
-### Permissions Breakdown
-Access to formatting is gated behind granular permission nodes:
-- `chat.minimessage.color.<color>` — Allows specific named colors (e.g. `chat.minimessage.color.gold`).
-- `chat.minimessage.color.*` — Full access to all named colors.
-- `chat.minimessage.format.<tag>` — Allows specific decorators: `bold`, `italic`, `underline`, `strikethrough`, `obfuscated`, `reset`.
-- `chat.minimessage.gradient` — Allows `<gradient>` tags.
-- `chat.minimessage.rainbow` — Allows `<rainbow>` tags.
-- `chat.minimessage.click` & `chat.minimessage.hover` — Allows interactive click/hover events in chat messages.
-- `chat.placeholderapi` — Allows players to type and resolve PlaceholderAPI placeholders in public chat.
+Allium unifies chat formatting, private messaging, staff discipline, Discord feeds, and client-modification detection (`ModGuard`) in one modular suite.
 
 ---
 
-## Chat Channels
+## Chat Formatting & Hover Tooltips
 
-Allium provides built-in multi-channel support without requiring external chat plugins.
-
-| Channel Command | Aliases | Target Audience | Description |
-|---|---|---|---|
-| `/global` | `/g` | Entire Server | Default global broadcast channel. |
-| `/local` | `/l` | Nearby Players | Proximity-bounded local chat (configured via radius). |
-| `/staffchat` | `/a` | Staff Members | Private administrative channel requiring `allium.staffchat`. |
-| `/channel <name>` | `/ch` | Specific Channel | Switch active typing channel or join public channels. |
+- **Formats**: Supports legacy `&` colors, `&#RRGGBB` hex colors, and MiniMessage tags.
+- **Per-Group Formats**: Configure `chat-format.default` and optional `chat-format.groups` in `plugins/Allium/config.yml` (matched against the player's primary LuckPerms/Vault group).
+- **Hover Tooltips & Frames**: Configure per-group hover lines and click actions under `chat-hover.groups`. When the **Curios** addon is installed, `[frame:...]` tokens render custom textured hover frames.
+- **Join & Quit Messages**: Customizable under `join-and-quit-messages:` in `config.yml`.
+- **Mentions & Nicknames**: `@player` ping mentions and persistent `/nick` with impersonation protection (`allium.nick.impersonate`).
 
 ---
 
 ## Real-Time Message Deletion (`/deletemsg`)
 
-Traditional Bukkit chat deletion typically clears the chat screen with empty lines. However, modern Minecraft clients (including Paper and fabric/forge modded clients) cache 100 or more message entries in their internal `ChatComponent` queue. Rescaling the GUI or scrolling immediately exposes deleted text.
-
-### How Allium's Deletion Engine Works
-1. **Packet Identification**: Every rendered chat line carries an invisible, zero-width identity component. This ID survives serialization, Adventure compaction, and InteractiveChat processing.
-2. **Atomic Deletion State**: Captured packet copies share atomic state. If a message is deleted, subsequent replays or delayed deliveries are discarded immediately.
-3. **Queue Eviction**: Upon running `/deletemsg <id>` (or clicking the trash icon via staff hover), Allium sends bounded whitespace packets (configured by `chat.deletion_resend.clear_lines`, bounded 100..4096) that safely evict the message from the client's internal memory buffer.
-4. **Clean Reconstruction**: Allium immediately rebuilds the recipient's chat history from in-memory session records, omitting the deleted message and deduplicating formatting cleanly.
+With PacketEvents installed, Allium tracks rendered chat lines by invisible identity markers. Running `/deletemsg <id>` (or clicking the staff hover trash trigger configured via `chat-hover.delete-hover-mode`) clears the client's chat buffer (`chat.deletion_resend.clear_lines`) and replays the remaining clean history without the deleted message.
 
 ---
 
-## Modular Protection Filters
+## Private Messaging & Social Preferences
 
-Located in `plugins/Allium/chat/modules/`, each filter operates independently and can be toggled in `modules.yml`:
+- `/msg <player> <message>` (`/tell`, `/w`, `/whisper`) and `/reply <message>` (`/r`)
+- `/ignore <player>` / `/unignore <player>`
+- `/msgtoggle` — Toggle accepting incoming private messages
+- `/messagesounds` (`/mfx`) — Adjust or mute notification sound volume
+- `/socialspy` — Staff view of delivered private messages
 
-- **Anti-Chat-Flood** (`anti-chat-flood.yml`): Throttles rapid burst messaging from individual players.
-- **Anti-Spam** (`spam-blocker.yml`): Prevents repetitive identical or highly similar text.
-- **Cap-Limiter** (`cap-limiter.yml`): Automatically downcases excessive uppercase shout text.
-- **Word/Phrase-Filter** (`word-phrase-filter.yml`): Regex-based blacklist with automatic censoring, staff notifications, or execution of punishment commands.
-- **Link/Ad-Blocker** (`link-ad-blocker.yml`): Detects IP addresses and website URLs with bypass whitelists.
-- **Anti-Relog-Spam** (`anti-relog-spam.yml`): Enforces cooldowns on players rapidly disconnecting and reconnecting.
-- **Unicode-Filter** (`unicode-filter.yml`): Blocks unapproved unicode blocks, symbols, and zalgo characters.
-- **Command-Spy** (`command-spy.yml`): Relays private commands (`/msg`, `/r`, `/pay`) to staff with `chat.channel.spy`.
-- **Discord-Notifier** (`discord-notifier.yml`): Relays alerts, mentions, and infractions directly to Discord channels via DiscordSRV.
+All preferences persist to SQLite/MySQL and reload cleanly across restarts.
+
+---
+
+## Staff Moderation & Discipline
+
+All discipline records are persisted with audit trails and optional Discord reporting (`discord.channels.moderation`, `notes`, `reports`, `escalations`):
+
+- **Punishments**: `/ban`, `/tempban`, `/ipban`, `/unban`, `/mute`, `/unmute`, `/mutes`, `/jail`, `/unjail`, `/setjail`, `/deljail`, `/freeze`, `/unfreeze`, `/kick`, `/warn`, `/warnings`, `/notes`
+- **Staff Inspection**: `/vanish`, `/invsee`, `/enderchest`, `/commandspy`, `/spectate`, `/whois`, `/seen`, `/near`, `/list`
+- **Reports & Escalations**: `/report <player> <reason>` notifies online staff (`allium.report.receive`) and posts to the Discord reports feed; `/escalate` forwards cases to senior staff/Discord.
+- **Staff Hierarchy**: Configured via `moderation.discipline.staff-rank-permissions` in `config.yml`.
+
+---
+
+## ModGuard (`plugins/Allium/modguard.yml`)
+
+ModGuard detects modified clients using client brand strings, registered plugin channels, Forge/Lunar mod lists, and (when PacketEvents is installed) a sign translation probe that checks mod-specific translation keys.
+
+- **Configuration**: `plugins/Allium/modguard.yml` (on first boot, automatically migrates legacy `modguard/config.yml`, `modguard/rules.yml`, or legacy `config.yml` `modguard:` settings and writes a report to `plugins/Allium/import/modguard-migration.txt`).
+- **Commands**:
+  - `/allium modguard reload` — Reloads `modguard.yml` live.
+  - `/allium modguard alerts [on|off]` — Toggles in-game ModGuard staff alerts for your session.
+- **Permissions**:
+  - `modguard.notify` (default: op) — Receive in-game ModGuard alerts.
+  - `modguard.bypass` (default: false) — Exempt a player from ModGuard checks (operators are always exempt).

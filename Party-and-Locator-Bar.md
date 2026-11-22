@@ -1,6 +1,7 @@
 # Party and Locator Bar
 
-Allium includes an integrated Party Manager and dynamic Locator Bar optimized for Paper and Folia servers.
+> [!NOTE]
+> Provided by the official **PartyLocator** addon (`Addon-PartyLocator-1.0.0.jar` in `plugins/Allium/addons/`). Configuration lives in `plugins/PartyLocator/config.yml` (migrated automatically from legacy `config.legacy.yml` on first start). Works with `/party` on all `1.20+` servers and enables the vanilla locator bar integration on `1.21.6+` with PacketEvents.
 
 ---
 

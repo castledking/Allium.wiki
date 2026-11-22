@@ -1,81 +1,57 @@
 # Welcome to the Allium Wiki
 
-**Allium** is an all-in-one high-performance core engine and feature suite built specifically for modern **Paper 1.21.8+** and **Folia** Minecraft servers.
-
-It provides a unified, production-grade foundation encompassing essential server utilities, advanced communication systems, packet-level visual innovations, persistent data backups, and deeply integrated gameplay mechanics.
+**Allium v1.0.0** is a modular survival and server-essentials plugin for **Spigot, Paper, Purpur, and Folia (`1.20` – `26.x`, Java 17+)**, paired with an official addon ecosystem installed in `plugins/Allium/addons/`.
 
 ---
 
-## Key Modules & Features
+## Architecture Overview
 
-```
-                                      ┌─────────────────────────────────────────┐
-                                      │              Allium Core                │
-                                      └────────────────────┬────────────────────┘
-                      ┌────────────────────┬───────────────┴───────────────┬────────────────────┐
-                      ▼                    ▼                               ▼                    ▼
-             ┌─────────────────┐  ┌─────────────────┐             ┌─────────────────┐  ┌─────────────────┐
-             │ Gameplay Engine │  │ Communication   │             │ World & Visuals │  │ Server Admin    │
-             ├─────────────────┤  ├─────────────────┤             ├─────────────────┤  ├─────────────────┤
-             │ • Trading Cards │  │ • MiniMessage   │             │ • Live Signs    │  │ • /restore GUI  │
-             │ • Harvest Crops │  │ • Chat Channels │             │ • Locator Bar   │  │ • Maintenance   │
-             │ • Reliques Equips│ │ • Chat Deletion │             │ • Spawner Over- │  │ • Auto-Restart  │
-             │ • Custom Items  │  │ • DiscordSRV    │             │   lays / Models │  │ • Alt Exempt    │
-             │ • Tree Axe      │  │ • Chat Filters  │             │ • Custom Ores   │  │ • Pregen Engine │
-             └─────────────────┘  └─────────────────┘             └─────────────────┘  └─────────────────┘
-```
-
-### 1. Essential Utilities & Administration
-- **Complete Command Suite**: Over 100 commands replacing legacy essentials (teleportation, homes, warps, economy, player controls, inventory inspections, notes, and maintenance).
-- **Inventory Restore System (`/restore`)**: Full player inventory and ender chest snapshotting across deaths, logins, teleports, and manual captures. Features an interactive inventory manipulation GUI and automated retention pruning.
-- **Server Maintenance & Alt Exemptions**: Maintenance mode with whitelist overrides and multi-account exemptions.
-- **Automated Restarts**: Cron-like and interval scheduled restarts with player vote integration (`/voterestart`) and countdown broadcasts.
-
-### 2. High-Fidelity Communication & Moderation
-- **Adventure & MiniMessage**: Native support for RGB hex colors, animated phase gradients (`#phase-mm-g#`), prismatic color palettes, and granular permission nodes.
-- **Modular Chat Protection**: Pluggable modules for anti-flood, anti-spam, cap limiting, link blocking, relog throttles, grammar correction, and unicode filtering.
-- **Real-Time Message Deletion (`/deletemsg`)**: Packet-level message identity tracking that cleanly evicts deleted messages from client scrollback buffers without visual artifacts.
-- **Multi-Channel Chat**: Default, Local, Global, and Staff channels with DiscordSRV synchronization.
-
-### 3. Dynamic Visuals & Packet Innovations
-- **Live Sign Placeholders**: World signs dynamically render per-player PlaceholderAPI placeholders at the packet level without altering the world block state or triggering chunk resends.
-- **Party Manager & Locator Bar**: Folia-safe distance-based player vanishing paired with a custom compass navigation bossbar/actionbar.
-- **Spawner Overlays**: Custom visual 3D models for spawners rendered as pure display entities.
-
-### 4. Custom Gameplay & Progression
-- **Trading Cards Module**: Mob card drops across 5 rarity tiers, leveling via gameplay (kills, fishing, jobs, quests), scalable signature & bonus abilities, card frames (`/frame`), and mob morphing (`/morph`).
-- **Harvest Agriculture**: Custom crops rendered as display entities with weighted growth rolls (normal, golden, gigantic), soil hydration, fertilizers, sprinkler networks, and a cooking kitchen station.
-- **Native Reliques System**: Seven-slot custom equipment UI (charm, head, chest, belt, ring, card) with automated resource pack delivery (RSPM) and attribute application.
-- **Custom Items Engine**: Lossless YAML snapshotting of custom items, supporting ItemTag flags, ItemEdit components, and custom tools like the Tree Axe and Spawner Type Changer.
+- **Allium Core (`Allium-1.0.0.jar`)**: Essentials commands, journaled SQLite/MySQL economy with Vault support, interactive signs, chat & hover formatting, offline mail & gifts, moderation & Discord feeds, ModGuard client detection, inventory snapshot restoration, command hiding, regenerating explosions, signed privileged tools, resource pack delivery, and legacy/Essentials importers.
+- **Official Addons (`plugins/Allium/addons/`)**: Self-contained Bukkit plugins managed by Allium's versioned Addon API (`1.6.0`), with automatic resource pack merging:
+  - **`Addon-Crops-1.0.0.jar`** — Custom crops, fertilizers, sprinklers, kitchen baking & pies, and Jade overlays.
+  - **`Addon-Curios-1.0.0.jar`** — Trading cards, relics, textured menus, quality rolls, morphs, and chat hover frames.
+  - **`Addon-Ores-1.0.0.jar`** — Deterministic CraftEngine custom ore generation, `/pregen`, and Jade overlays.
+  - **`Addon-PartyLocator-1.0.0.jar`** — `/party` groups and vanilla 1.21.6+ locator bar integration.
+  - **`Addon-SpawnerCraft-1.0.0.jar`** — Mob head drops, spawner changers, and interactive recipe slideshow guides.
 
 ---
 
-## Server Compatibility & Requirements
+## Requirements & Compatibility
 
-> [!IMPORTANT]
-> **Server Platform Requirements:**
-> - **Paper 1.21.8+** through **26.x**, or **Folia**.
-> - **Adventure API 4.18+**: Required for modern component serialization and shadow color controls.
-> - **PacketEvents**: Required for packet-level live sign updates, locator packet filtering, and chat deletion tracking.
-> - **PlaceholderAPI**: Strongly recommended for full variable resolution across chat, signs, menus, and the locator bar.
+- **Server**: Spigot, Paper, Purpur, or Folia `1.20` through `26.x`.
+- **Java**: Java 17+ (Java 21+ on Paper `1.20.5+` or when using Java 21 item providers).
+- **Optional Integrations**:
+  - **Vault** — Exposes Allium's journaled economy to third-party plugins.
+  - **LuckPerms** — Group prefixes/suffixes, per-group chat formats/hovers, alt groups, and creative flags.
+  - **PlaceholderAPI** — Full `%allium_*%` placeholder expansion across chat, menus, and custom text.
+  - **PacketEvents** — Required for ModGuard sign translation probes, chat deletion resync, Jade overlays, and locator bar packets.
+  - **DiscordSRV / Webhooks** — Moderation, report, escalation, and auto-restart feeds.
+  - **Nexo / CraftEngine / Oraxen** — Custom item provider integration and custom ore blocks.
+  - **GriefPrevention / GriefPrevention3D** — Protection checks for tools, Mob Disarmer, Lazy Axe, and Claim Handcuffs.
+  - **ResourcePackManager** — Optional `rpm-export` resource pack mixing (or use Allium's built-in standalone self-host server).
+
+---
+
+## Installation
+
+1. Drop `Allium-1.0.0.jar` into your server's `plugins/` folder.
+2. Drop any desired `Addon-<Name>-1.0.0.jar` files into `plugins/Allium/addons/` (do **not** put addon jars directly in `plugins/`).
+3. Start the server. If upgrading from legacy Allium (`0.x`), first-boot migration automatically carries your settings into the new config layout and backs up the old file to `plugins/Allium/config.legacy.yml`.
+4. If migrating from Essentials/EssentialsX, keep `plugins/Essentials/` present and run `/allium import essentials` for a read-only dry run before applying.
 
 ---
 
 ## Documentation Index
 
-Explore the detailed documentation pages using the links below or through the persistent navigation sidebar:
-
 | Page | Description |
-|---|---|
-| **[Commands & Permissions](Commands-and-Permissions)** | Complete reference of all 100+ commands, aliases, subcommands, and permission nodes. |
-| **[PlaceholderAPI Reference](PlaceholderAPI-Reference)** | Exhaustive documentation of all `%allium_*%` placeholders and formatting parameters. |
-| **[Configuration Guide](Configuration-Guide)** | Section-by-section breakdown of `config.yml` settings, performance flags, and defaults. |
-| **[Chat & Moderation](Chat-and-Moderation)** | MiniMessage colors, chat channels, moderation modules, DiscordSRV bridge, and message deletion. |
-| **[Live Sign Placeholders](Live-Signs)** | Dynamic per-player sign rendering via packet rewriting and caching. |
-| **[Trading Cards System](Trading-Cards)** | Mob cards, rarity tiers, XP leveling, boost abilities, menus, morphs, and frames. |
-| **[Harvest Agriculture](Harvest-Agriculture)** | Custom crops, display entity rendering, growth rolls, fertilizers, sprinklers, and cooking. |
-| **[Reliques Equipment](Reliques-Equipment)** | 7-slot equipment GUI, slot rules, item attributes, and resource pack pipeline. |
-| **[Inventory Restore Snapshots](Inventory-Restore)** | `/restore` engine, GUI session editor, manual snapshots, persistence, and pruning. |
-| **[Custom Items & Mechanics](Custom-Items-and-Mechanics)** | Item storage (`/core item`), Tree Axe, Spawnercraft, Cheques, Vouchers, and Flight. |
-| **[Party & Locator Bar](Party-and-Locator-Bar)** | Proximity vanishing, party tracking, Folia regional safety, and locator compass. |
-| **[Server Admin & Maintenance](Administration-and-Maintenance)** | Maintenance mode, auto-restarts, vote restarts, chunk pregeneration, and reload handling. |
+| --- | --- |
+| **[Configuration Guide](Configuration-Guide)** | `config.yml`, `modguard.yml`, `hide.yml`, `autorestart.yml`, `explosions.yml`, `rtp.yml`, `worth.yml`, `kits/`, and `tools/`. |
+| **[Commands & Permissions](Commands-and-Permissions)** | Command reference, aliases, and permission nodes. |
+| **[Economy & Mail](Economy-and-Mail)** | Journaled ledger, Vault, taxes, cheques, `/worth` & `/sell`, and offline mail/gifts. |
+| **[Interactive Signs](Live-Signs)** | All 22 sign types, short prices (`$1K`, `$1.5M`), paid signs, and Essentials sign adoption. |
+| **[Chat, Moderation & ModGuard](Chat-and-Moderation)** | Chat formatting, per-group formats, message deletion, discipline, Discord feeds, and ModGuard. |
+| **[Custom Items & Tools](Custom-Items-and-Mechanics)** | Item library (`/give`), signed tools (`Mob Disarmer`, `Phantom Obliterator`, `Lazy Axe`, `Handcuffs`), and PowerTools. |
+| **[Inventory Restore](Inventory-Restore)** | `/restore` snapshots, GUI editor, manual saves, and retention pruning. |
+| **[Admin, Importers & Maintenance](Administration-and-Maintenance)** | `/allium reload`, legacy & Essentials importers, auto-restarts, command hiding, explosions, and alt detection. |
+| **[Official Addons](Official-Addons)** | Installing and configuring Crops, Curios, Ores, PartyLocator, and SpawnerCraft. |
+| **[PlaceholderAPI Reference](PlaceholderAPI-Reference)** | `%allium_*%` placeholders for economy, playtime, chat, and flight. |

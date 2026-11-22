@@ -1,11 +1,9 @@
-# Harvest Agriculture
+# Crops & Kitchen (Harvest Agriculture)
 
-Allium Harvest is a modern, Folia-compatible agricultural system featuring custom crops, multi-tier sprinklers, dynamic fertilizers, progressive soil hydration, and a cooking station.
+> [!NOTE]
+> Provided by the official **Crops** addon (`Addon-Crops-1.0.0.jar` in `plugins/Allium/addons/`). Configuration lives in `plugins/Crops/` (`config.yml`, `crops.yml`, `fertilizers.yml`, `sprinklers.yml`, `kitchen.yml`, `items.yml`, `recipes.yml`, `prices.yml`). Set `crop-model-in-jade: false` (default) for vanilla-style seed icons in Jade overlays, or `true` for the stage crop model.
 
-All configuration files live in `plugins/Allium/harvest/`:
-- `config.yml` — Storage engine, soil rules, tick rates, and pacing.
-- `crops/<crop>.yml` — Individual crop definitions (e.g. `tomato.yml`).
-- `fertilizers.yml` — Fertilizer effects (speed, yield, quality, retainers).
+Allium Crops is a modern agricultural system featuring custom crops, multi-tier sprinklers, dynamic fertilizers, progressive soil hydration, and a cooking/baking kitchen station.
 - `sprinklers.yml` — Sprinkler ranges, rates, and particle effects.
 - `spawner-models.yml` — Spawner overlay display models.
 - `kitchen.yml` — Cooking station recipes and utensils.

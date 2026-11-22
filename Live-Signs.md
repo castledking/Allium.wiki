@@ -1,52 +1,67 @@
-# Live Sign Placeholders
+# Interactive Signs
 
-Allium includes a packet-level dynamic sign rendering engine. World signs containing **PlaceholderAPI** placeholders render personalized values for each player viewing the sign, updating in real time without modifying the actual block state in the world.
-
----
-
-## Why Live Signs?
-
-In vanilla Minecraft and standard plugins:
-- Signs with placeholders are resolved once when written, baking the writer's name or the server count at that instant permanently into the block entity.
-- Updating signs on the fly previously required rewriting the block in the world and resending chunks, causing network overhead, lighting recalculations, and block flickering.
-
-**Allium's Solution:**
-- The sign in the world remains untouched with its original placeholder text (e.g. `%player_name%` or `%server_online%`).
-- Outbound block entity packets destined for individual players are intercepted by **PacketEvents**.
-- Each player's local region thread resolves their placeholders and writes the parsed, formatted text into the network packet on the fly.
-- When chunks are loaded, or when values change, Allium pushes targeted block entity update packets directly to nearby viewers.
+Allium provides 22 interactive sign types with full EssentialsX syntax compatibility, short price display (`$1K`, `$1.5M`), paid-sign economy reservations, per-player click rate limiting, and seamless Essentials dark-blue (`§1`) sign adoption.
 
 ---
 
-## Configuration
+## Enabling Signs
 
-In `plugins/Allium/config.yml`:
+Uncomment the sign types you want to allow in `plugins/Allium/config.yml` under `enabledSigns:` and run `/allium reload`:
 
-```yaml
-signs:
-  placeholders:
-    live: true          # Set to false to bake placeholders once upon writing
-    refresh-ticks: 20   # Interval (in ticks) for checking nearby live sign value updates
-    range: 64           # Distance in blocks within which signs dynamically refresh
-```
-
-Changes can be reloaded on the fly using `/core reload`.
+| Sign Header | Aliases | Line 2 | Line 3 | Line 4 | Description |
+| --- | --- | --- | --- | --- | --- |
+| `[Balance]` | — | *(blank)* | *(blank)* | *(blank)* | Shows the clicking player's balance. |
+| `[Warp]` | — | `<warp>` | `[group]` | `[price]` | Teleports player to a warp. |
+| `[Kit]` | — | `<kit>` | `[group]` | `[price]` | Claims a kit (supports price override on line 4). |
+| `[Mail]` | — | *(blank)* | *(blank)* | *(blank)* | Opens/reads the player's mailbox. |
+| `[Heal]` | — | *(blank)* | *(blank)* | `[price]` | Heals the clicking player. |
+| `[Repair]` | — | `hand` / `all` | *(blank)* | `[price]` | Repairs held item or full inventory. |
+| `[Disposal]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a trash disposal inventory. |
+| `[Info]` | — | `<chapter>` | *(blank)* | *(blank)* | Displays a chapter from `info.txt`. |
+| `[Color]` | `[Colour]` | *(any)* | *(any)* | *(any)* | Allows `&` color codes on the sign. |
+| `[Workbench]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a crafting table. |
+| `[Anvil]` | — | *(blank)* | *(blank)* | *(blank)* | Opens an anvil. |
+| `[Cartography]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a cartography table. |
+| `[Grindstone]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a grindstone. |
+| `[Loom]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a loom. |
+| `[Smithing]` | — | *(blank)* | *(blank)* | *(blank)* | Opens a smithing table. |
+| `[Gamemode]` | — | `survival` / `creative` / `adventure` / `spectator` | *(blank)* | `[price]` | Switches the player's gamemode. |
+| `[Time]` | — | `day` / `night` / `<ticks>` | *(blank)* | `[price]` | Sets world time. |
+| `[Weather]` | — | `sun` / `storm` / `thunder` | *(blank)* | `[price]` | Sets world weather. |
+| `[RandomTeleport]` | `[RTP]` | `[location]` | *(blank)* | `[price]` | Random teleports using `rtp.yml`. |
+| `[Free]` | — | `<item>` | *(blank)* | `[price]` | Opens a 36-slot dispenser inventory filled with the item. |
+| `[Enchant]` | — | `<item>` or `*` | `<enchant>[:level]` | `[price]` | Enchants the held item (`allium.signs.enchant.allowunsafe` + `allow-unsafe-enchants: true` for unsafe levels). |
+| `[Spawnmob]` | — | `<amount>` | `<mob[:data]>` | `[price]` | Spawns mobs at the player. Supports mob data such as `wolf:tamed` (tames the wolf directly to the clicking player). |
 
 ---
 
-## Security & Permission Model
+## Short Price Formatting
 
-Allowing arbitrary placeholders on signs can be dangerous if unprivileged players could place IP or sensitive balance placeholders. Allium solves this with an approvals model:
+With `sign-short-prices: true` (default), prices on line 4 of `$1,000` or more are formatted compactly so they always fit on signs:
 
-1. **Permission Required**: `allium.sign.placeholderapi` (default: operators).
-2. **Sign Approval Tagging**: When a player with this permission writes a sign, each placeholder is validated and recorded into the block's persistent data container (`allium:live_sign_front` and `allium:live_sign_back`).
-3. **Editing Safeguard**: Non-permissioned players can still edit existing signs (e.g., fixing a typo on another line), but any new placeholder they write is rejected and remains plain text.
-4. **Item Block Data Protection**: Creative pick-block (Ctrl+Middle Click) preserves tile entity data on sign items. If an unprivileged player attempts to place an item carrying live placeholder tags, Allium detects the lack of permission and immediately wipes the live data upon block placement.
+- `$100` -> `$100`
+- `$1000` -> `$1K`
+- `$1100` -> `$1.1K`
+- `$1250` -> `$1.25K`
+- `$1500000` -> `$1.5M`
+
+Set `sign-short-prices: false` in `config.yml` to use standard comma formatting (`$1,000`).
 
 ---
 
-## Technical Details & Behavior
+## Permissions
 
-- **Editor Pass-through**: When an authorized player right-clicks to edit a live sign, Allium sends the sign's unparsed raw text to the player's client. This ensures the sign editor displays `%player_name%` instead of the baked username, preventing accidental overwriting.
-- **Formatting Support**: Values support MiniMessage, hex codes, and legacy color codes. Uncolored values automatically adopt the dye color of the sign.
-- **Length Capping**: To prevent visual overflow and packet exploits, individual placeholder replacements are capped at 384 characters.
+Each sign type `<type>` uses three permissions:
+- `allium.signs.create.<type>` (default: op)
+- `allium.signs.use.<type>` (default: true for player utility signs; op for admin signs like `gamemode`/`time`/`weather`)
+- `allium.signs.break.<type>` (default: op)
+
+Using a `[Spawnmob]` sign only requires `allium.signs.use.spawnmob` — survival players do **not** need `/spawnmob` or `allium.spawnmob.<mob>`.
+
+---
+
+## Seamless Essentials Sign Migration
+
+Existing Essentials/EssentialsX dark-blue (`§1[Type]`) signs in your worlds convert automatically into Allium's signed PDC identity when:
+- You apply `/allium import essentials apply <run>` (adopts all loaded chunks immediately and writes `plugins/Allium/import/essentials-signs-adopted` so unloaded chunks migrate automatically on chunk load or first player click), **or**
+- You enable `adopt-essentials-signs: true` in `plugins/Allium/config.yml`.

@@ -1,11 +1,9 @@
-# Trading Cards System
+# Curios — Trading Cards & Relics
 
-The Allium Trading Cards module introduces collectible mob cards that drop when killing monsters and animals, gain experience and level up as you play, grant powerful passive boosts when equipped in your native relic equipment, and can be exchanged for rare mob heads.
+> [!NOTE]
+> Provided by the official **Curios** addon (`Addon-Curios-1.0.0.jar` in `plugins/Allium/addons/`). Configuration lives in `plugins/Curios/config.yml`, and its bundled textured resource pack merges automatically into Allium's pack delivery.
 
-All files are located in `plugins/Allium/tradingcards/`:
-- `config.yml` — Storage, leveling curves, quality bands, head trade, merge rules.
-- `cards.yml` — Mob roster definitions (all vanilla mobs).
-- `boosts.yml` — Available signature and bonus modifiers and tier distributions.
+The Curios addon combines collectible mob trading cards, 7-slot relic equipment (`/curios` / `/relics`), mob morphing, `/frame` displays, and chat hover frames. Cards drop from mobs across 5 tiers, gain XP and level up as you play, roll escalating economy bonus slots, and trade in for mob heads (using SpawnerCraft heads when installed).
 - `cards/<mob>.yml` — Optional per-mob overrides.
 
 ---

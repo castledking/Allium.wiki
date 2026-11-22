@@ -1,209 +1,139 @@
 # Configuration Guide
 
-The primary configuration file for Allium is located at `plugins/Allium/config.yml`.
-
-Changes can be applied live without a server reboot using `/core reload`.
+Allium separates its configuration by concern under `plugins/Allium/` so each system stays easy to edit and reload with `/allium reload`.
 
 ---
 
-## 1. General & Performance
+## Configuration Files
+
+| File | Purpose |
+| --- | --- |
+| `plugins/Allium/config.yml` | Core modules, database (SQLite/MySQL/MariaDB), economy, travel, teleport, mail, kits, signs, chat, moderation, info, resource pack delivery, creative manager, restore, and restraints. |
+| `plugins/Allium/modguard.yml` | ModGuard client-modification detection rules, channels, brand patterns, Lunar/Forge checks, and sign translation probe settings. |
+| `plugins/Allium/hide.yml` | Command execution and tab-completion hiding per group. |
+| `plugins/Allium/autorestart.yml` | Scheduled restart times, timezone, pre-commands, countdowns, and Discord warnings. |
+| `plugins/Allium/explosions.yml` | Regenerating explosions (`creeper`, `ghast-fireball`, `/antioch`, `/fireball`, `/explode`, etc.) and pacing. |
+| `plugins/Allium/rtp.yml` | Random teleport (`/rtp` / `/settpr`) named locations, world bounds, and search retries. |
+| `plugins/Allium/worth.yml` | `/worth` and `/sell` item prices and multiplier tiers. |
+| `plugins/Allium/kits/*.yml` | One YAML file per kit (`starter.yml`, etc.), with optional cooldowns, one-time flags, and economy costs. |
+| `plugins/Allium/tools/*.yml` | Signed tool definitions (`mob_disarmer.yml`, `phantom_obliterator.yml`, `lazy_axe.yml`, `handcuffs.yml`, `claim_handcuffs.yml`, custom powertools). |
+| `plugins/Allium/lang/*.yml` | Localized messages and `[sound]` triggers (`en_US.yml`, `es_ES.yml`). |
+| `plugins/Allium/motd.txt`, `rules.txt`, `info.txt`, `custom.txt`, `broadcasts.txt` | Custom text pages and scheduled chat broadcasts. |
+
+---
+
+## Modules Toggle (`config.yml`)
+
+Every major module can be toggled independently under `modules:` in `plugins/Allium/config.yml`:
 
 ```yaml
-preload-classes: true
-performance:
-  command-refresh:
-    cooldown-ticks: 20
-    debounce-ticks: 5
-    per-player-chunk-max: 64
+modules:
+  preferences: true
+  messaging: true
+  moderation: true
+  info: true
+  mail: true
+  teleport: true
+  travel: true
+  economy: true
+  essentials: true
+  tools: true
+  items: true
+  kits: true
+  signs: true
+  chat: true
+  hide: true
+  creative: true
+  alts: true
+  restore: true
+  rtp: true
+  worth: true
+  explosions: true
+  modguard: true
 ```
-
-- **`preload-classes`**: When `true`, Allium preloads internal classes during server startup to prevent micro-stutters during initial player gameplay.
-- **`performance.command-refresh`**: Optimizes the asynchronous recalculation of command tab completions and permissions when permissions or tags update.
 
 ---
 
-## 2. World Generation & Pregen
-
-```yaml
-ore-generation:
-  enabled: true
-  auto-generate: true
-  worlds:
-    - world
-    - world_nether
-  jade:
-    min-y: -64
-    max-y: 32
-    vein-size: 8
-    veins-per-chunk: 4
-
-pregen:
-  chunks-per-tick: 5
-  delay-ticks: 1
-  generate-ores: true
-```
-
-- **`ore-generation`**: Enables custom underground ore veins (such as Jade for CraftEngine).
-- **`pregen`**: Settings for `/pregen` world generation. Configures chunks generated per server tick to balance generation speed against TPS impact.
-
----
-
-## 3. Security, Anti-Bot & Maintenance
-
-```yaml
-anti-bot:
-  commands-to-punish:
-    - "/op"
-    - "/stop"
-  punishment-command: "ban %player% Malicious bot behavior"
-
-maintenance:
-  bypass:
-    - "069a79f4-44e9-4726-a5be-fca90e38aaf5" # UUIDs that bypass maintenance
-```
-
-- **`anti-bot`**: Automatically executes punishments when suspicious or unauthorized accounts attempt restricted commands immediately upon joining.
-- **`maintenance`**: List of administrative player UUIDs permitted to log in when `/maintenance` mode is active.
-
----
-
-## 4. Chat Formatting & Appearance
+## Chat Formatting & Per-Group Formats
 
 ```yaml
 enable-chat-formatting: true
-block-unicode: true
-
 chat-format:
-  default: "<gray>%player_name%<dark_gray>: <white>%message%"
-  groups:
-    admin: "<red>[Admin] <yellow>%player_name%<dark_gray>: <white>%message%"
-
-chat-hover:
-  delete-hover-mode: true
-  groups:
-    default:
-      hover: "<gray>Click to send a private message"
-      click-action: "SUGGEST_COMMAND"
-      click-value: "/msg %player_name% "
-
-join-and-quit-messages:
-  join: "<green>+ <gray>%player_name%"
-  quit: "<red>- <gray>%player_name%"
-  broadcast-scope: "ALL" # Options: ALL, WORLD, CHANNEL
+  default: '<prefix><display_name>&f: <message>'
+  # Per-group chat formats (matched against the player's primary group).
+  # Replace 'groups: {}' with 'groups:' and uncomment entries to customize per group:
+  #   owner: '&c[Owner] <prefix><display_name>&f: <message>'
+  #   admin: '&4[Admin] <prefix><display_name>&f: <message>'
+  #   default: '<prefix><display_name>&7: <message>'
+  groups: {}
 ```
 
-- **`enable-chat-formatting`**: Enables Allium's MiniMessage chat formatting pipeline.
-- **`block-unicode`**: Blocks unusual Unicode characters to prevent chat clutter and spoofing.
-- **`chat-hover.delete-hover-mode`**: Adds staff hover controls to chat lines, allowing one-click deletion via `/deletemsg`.
+- Supports legacy `&` color codes, `&#RRGGBB` hex colors, and MiniMessage tags.
+- `chat-hover` configures per-group hover tooltips, click actions, and staff deletion hover controls (`delete-hover-mode: prefix | name | suffix | none`).
 
 ---
 
-## 5. Live Sign Placeholders
+## Signs Configuration
 
 ```yaml
-signs:
-  placeholders:
-    live: true          # Dynamically updates placeholders per viewing player
-    refresh-ticks: 20   # Refresh check frequency (in ticks)
-    range: 64           # Maximum block radius for live resolution
-```
+enabledSigns:
+  #- color
+  #- balance
+  #- warp
+  #- kit
+  #- mail
+  #- heal
+  #- repair
+  #- disposal
+  #- info
+  #- workbench
+  #- anvil
+  #- cartography
+  #- grindstone
+  #- loom
+  #- smithing
+  #- gamemode
+  #- time
+  #- weather
+  #- randomteleport
+  #- free
+  #- enchant
+  #- spawnmob
 
-- **`live`**: When enabled, signs containing PlaceholderAPI placeholders (e.g. `%server_online%` or `%player_name%`) are transformed at the packet level per player.
-- **`refresh-ticks`**: Period at which nearby sign values are re-evaluated.
-- **`range`**: Distance threshold beyond which signs retain their last calculated visual state.
+# Format sign prices >= $1,000 in short form ($1K, $1.1K, $1.5M). Set false for full commas ($1,000).
+sign-short-prices: true
+
+# Automatically convert legacy Essentials dark-blue [Type] signs into Allium signs on chunk load or click.
+adopt-essentials-signs: false
+```
 
 ---
 
-## 6. Server Auto-Restarts
+## Resource Pack Delivery
 
 ```yaml
-auto-restart:
-  enabled: true
-  times:
-    - "04:00"
-    - "16:00"
-  pre-commands:
-    - "save-all"
-  command-delay: 10
-  countdown-times:
-    - 60
-    - 30
-    - 10
-    - 5
-    - 3
-    - 2
-    - 1
+resource-pack:
+  owner: none          # none | standalone | rpm-export
+  pack-file: ""        # Optional custom pack zip relative to plugins/Allium/
+  standalone:
+    url: ""
+    verify-hosted-file: true
+    self-host:
+      enabled: false
+      host: "0.0.0.0"
+      port: 8080
+      public-url: ""
 ```
 
-- **`times`**: 24-hour UTC/local wall-clock restart times.
-- **`pre-commands`**: Administrative console commands executed prior to stopping the server.
-- **`countdown-times`**: Warning intervals (in seconds) broadcasted to the entire server.
+- When `owner: standalone` + `self-host.enabled: true` is set, Allium automatically merges official addon packs (Crops, Curios, SpawnerCraft) into `allium-core-pack.zip` and serves it directly over HTTP.
+- When `owner: rpm-export` is set, Allium exports the merged pack into ResourcePackManager's mixer directory before RPM loads.
 
 ---
 
-## 7. Party Manager & Vanish Mechanics
+## Legacy Config Migration
 
-```yaml
-party-manager:
-  party-locator-bar: true
-  show-non-party-members-radius: 48
-  locator-packet-filtering: true
-  sync-with-mcmmo: false
-```
-
-- **`show-non-party-members-radius`**: Players farther than this block radius are automatically hidden from each other's client via PacketEvents, simulating proximity fog while preserving party member visibility.
-- **`party-locator-bar`**: Enables the dynamic compass bar indicating distances and directions to party members.
-
----
-
-## 8. Economy & Balances
-
-```yaml
-economy:
-  currency-symbol: "$"
-  starting-balance: 100.00
-  allow-negative-balance: false
-  decimal-places: 2
-  symbol-before-amount: true
-```
-
-- Full Vault-compatible economy implementation.
-- Handles floating-point currency calculations with configurable decimal precision.
-
----
-
-## 9. Inventory Restore & Retention
-
-```yaml
-restore:
-  snapshot-retention-days: 30
-```
-
-- **`snapshot-retention-days`**: Lifespan of database inventory snapshots before automatic pruning. Defaults to 30 days (or 5 days depending on server deployment). Set to `0` or negative to retain snapshots indefinitely.
-- Automated cleanup runs during server startup and once daily.
-- Administrators can trigger immediate pruning with `/core purge restoresnapshots`.
-
----
-
-## 10. Gameplay & Mechanics
-
-```yaml
-creeper-explosion-regen-speed: 5 # Ticks per block restored after creeper explosions
-allow-unsafe-enchants: false     # Allow enchanting past vanilla max levels
-
-home:
-  delay: 3                       # Teleport warmup in seconds
-  cooldown: 5                    # Cooldown between /home uses
-  show-location: true
-  spawn-if-no-home: true
-
-teleport:
-  delay: 3
-  cooldown: 10
-  expire: 60                     # Teleport request expiration in seconds
-  tppet-radius: 16               # Search radius to pull pets along on teleport
-
-handcuffs:
-  commands-on-quit:
-    - "broadcast <red>%player% logged out while handcuffed!"
-```
+When upgrading from legacy Allium (`0.x`), Allium automatically:
+1. Backs up your existing `config.yml` to `plugins/Allium/config.legacy.yml`.
+2. Migrates all compatible settings into the v1.0.0 `config.yml`, `modguard.yml`, `autorestart.yml`, and `explosions.yml`.
+3. Hands addon-specific sections (`ore-generation`/`pregen` -> `plugins/Ores/config.yml`, `party`/`locator-bar` -> `plugins/PartyLocator/config.yml`) to their respective addons on first start.
+4. Writes full migration reports to `plugins/Allium/import/config-migration.txt` and `plugins/Allium/import/modguard-migration.txt`.

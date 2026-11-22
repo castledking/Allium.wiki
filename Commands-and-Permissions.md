@@ -171,14 +171,16 @@ Allium features a comprehensive, modern command suite designed to replace legacy
 
 ## Key Subcommand Details
 
-### `/core` (Core Administrative Command)
-Alias: `/allium`
-- `/core reload` — Reloads Allium configuration files, chat modules, and language files without resetting player runtime state.
-- `/core debug` — Toggles verbose debug logging in console.
-- `/core item add <name>` — Captures the held item into `plugins/Allium/items/<name>.yml` with full ItemTag/ItemEdit metadata.
-- `/core item give <player> <name> [amount]` — Reconstructs and awards the custom item to a player.
-- `/core purge restoresnapshots` — Immediately purges inventory snapshots older than the configured retention threshold.
-- `/core sethomes <player> <amount>` — Grants a persistent homes limit override.
+### `/allium` (Core Administrative Command)
+- `/allium reload` — Reloads Allium configuration files, signs, chat, tools, kits, worth, hide, explosions, autorestart, ModGuard, and language files without resetting player runtime state.
+- `/allium version` — Displays the running Allium version and loaded official addons.
+- `/allium modguard reload` — Reloads `plugins/Allium/modguard.yml` (`modguard.notify` / op).
+- `/allium modguard alerts [on|off]` — Toggles in-game ModGuard staff alerts (`modguard.notify`).
+- `/allium import essentials [apply <run>]` — Dry-run and fenced import from `plugins/Essentials/` (balances, homes, warps, spawns, logouts, mail, nicknames, ignores, preferences, jails, mutes, account names, `enabledSigns`, and automatic Essentials sign adoption).
+- `/allium import legacy [apply <run>]` — Dry-run and fenced import from legacy Allium data.
+- `/allium import lang [apply]` — Import customized messages from legacy language files.
+- `/allium import tidy` — Archive retired legacy files after migration.
+- `/allium adopt-window` — Open a short window to adopt legacy privileged tools on first use (`allium.adoptwindow`, console-only by default).
 
 ### `/restore [player]`
 Opens the inventory snapshot restoration interface.

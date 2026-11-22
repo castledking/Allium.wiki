@@ -1,11 +1,9 @@
-# Reliques Equipment System
+# Relics Equipment (Curios Addon)
 
-The Allium Reliques module provides a native, seamless custom equipment system (`/reliques` or `/relics`) that removes legacy external dependencies on AbyssalLib or standalone Relique plugins.
+> [!NOTE]
+> In Allium v1.0.0, Relics equipment and Trading Cards are unified in the official **Curios** addon (`Addon-Curios-1.0.0.jar` in `plugins/Allium/addons/`, configured in `plugins/Curios/config.yml`). See **[Curios — Trading Cards & Relics](Trading-Cards)** and **[Official Addons](Official-Addons)**.
 
-All files live in `plugins/Allium/reliques/`:
-- `config.yml` — Enable flag, GUI options, loot defaults, and resource-pack delivery.
-- `slots.yml` — Slot order, capacities, icons, and death loss rules.
-- `items.yml` — Relic items, custom models, attributes, and abilities.
+Curios provides a native 7-slot custom equipment menu (`/curios` / `/relics`) with automatic resource pack merging through Allium's standalone self-host or ResourcePackManager (`rpm-export`).
 - `pack/` — Source resource pack textures and models.
 - `resourcepack.zip` — Generated resource pack deployed via ResourcePackManager (RSPM).
 

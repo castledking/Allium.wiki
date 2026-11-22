@@ -1,53 +1,67 @@
-# Server Administration and Maintenance
+# Administration, Importers & Maintenance
 
-Allium provides a resilient administrative toolkit built for high-uptime production networks, featuring maintenance locks, automated restart schedulers, world pre-generation, and reload-safe persistence.
-
----
-
-## 1. Server Maintenance Mode (`/maintenance`)
-
-When performing server updates, migrations, or testing, administrators can lock the server with `/maintenance`:
-- `/maintenance on` / `/maintenance off` — Toggles maintenance state.
-- **Whitelisted UUIDs**: Specific administrator UUIDs can be hardcoded in `config.yml` under `maintenance.bypass` to ensure staff can always enter even if permission plugins are offline.
-- **Alt Exemptions (`/altexempt`)**: Manage accounts exempted from IP or alt-account restrictions:
-  - `/altexempt add <player>`
-  - `/altexempt remove <player>`
-  - `/altexempt list`
+Allium provides safe live reloads, dry-run/fenced data importers for Essentials and legacy Allium, scheduled restarts, command hiding, regenerating explosions, and alt detection.
 
 ---
 
-## 2. Automated & Vote Restarts
+## 1. Core Administration (`/allium`)
 
-Managing server memory and performance is effortless with Allium's restart scheduler:
-
-### Scheduled Restarts (`/autorestart` or `/ar`)
-Configured in `config.yml` under `auto-restart`:
-- **Fixed Wall-Clock Times**: Run restarts at specific UTC/local times (e.g. `04:00`, `16:00`).
-- **Pre-Commands**: Automatically executes commands like `save-all` prior to stopping.
-- **Countdown Broadcasts**: Emits warning messages at configured intervals (e.g. 60s, 30s, 10s, 5s.. 1s).
-
-### Player Vote Restarts (`/voterestart`)
-Allows players to democratically initiate a server restart during off-peak hours if TPS drops:
-- Players initiate or support a vote with `/voterestart yes`.
-- Configurable vote thresholds and cooldowns prevent abuse.
+- `/allium reload` — Safely reloads `config.yml`, language files, signs, chat, tools, kits, worth, hide, explosions, autorestart, and ModGuard without dropping player session state (timed flight, vanish, preferences, economy).
+- `/allium version` — Displays the running Allium version and loaded addons.
+- `/allium modguard <reload|alerts [on|off]>` — Reloads `modguard.yml` or toggles staff alerts.
+- `/allium adopt-window` — Opens a short window to adopt legacy privileged tools on first use (console-only by default).
 
 ---
 
-## 3. World Pre-generation (`/pregen`)
+## 2. Importing Data (`/allium import`)
 
-Pregenerating chunks before launching a world prevents terrain generation lag spikes during exploration:
-- `/pregen start <radius> [world]` — Begins pregenerating chunks outward from world spawn.
-- `/pregen pause` / `/pregen resume` — Pauses or resumes the active pregen task.
-- `/pregen cancel` — Stops the pregen task.
-- **Rate-Limiting**: Configured in `config.yml` under `pregen.chunks-per-tick` and `delay-ticks` to guarantee zero TPS drops for active players.
-- **Custom Ore Injection**: Integrates with Allium's custom ore generator to populate custom veins during the pregeneration cycle.
+Allium includes transactional, ledger-tracked importers that always require a read-only dry run before applying:
+
+### Importing from Essentials / EssentialsX
+1. Keep your `plugins/Essentials/` directory on the server (or point `source:` in `plugins/Allium/import/essentials.yml` to it; add optional `worlds:` mappings if world names changed).
+2. Run `/allium import essentials` for a read-only dry run. Review `plugins/Allium/import/essentials/<run>/summary.txt`.
+3. With no players online (logins are automatically fenced during apply), run:
+   ```
+   /allium import essentials apply <run>
+   ```
+4. **What gets imported**:
+   - Economy balances (journaled via Allium's economy engine, including Floodgate `.`-prefixed Bedrock accounts)
+   - Player homes, warps, and default/group spawns (`spawn.yml`)
+   - Logout locations, nicknames, ignore lists, player preferences (`paytoggle`, `tptoggle`, `msgtoggle`, `socialspy`, `payconfirm`, `tpauto`)
+   - Legacy and structured mail
+   - Jails (`jail.yml` / `jails.yml`), active mutes, jailed assignments, and player account names
+   - Supported `enabledSigns` from `Essentials/config.yml` (merged into `plugins/Allium/config.yml`)
+   - Automatic Essentials dark-blue (`§1[Type]`) sign adoption in loaded chunks immediately, plus automatic adoption on chunk load or click for unloaded chunks.
+
+### Importing from Legacy Allium & Language Files
+- `/allium import legacy [apply <run>]` — Imports legacy Allium homes, warps, logout locations, and data.
+- `/allium import lang [apply]` — Merges customized messages from legacy language files.
+- `/allium import tidy` — Archives retired legacy files after migration.
 
 ---
 
-## 4. Runtime Plugin Reloads (`/core reload`)
+## 3. Scheduled Restarts (`plugins/Allium/autorestart.yml`)
 
-Standard `/reload` commands in Bukkit are notorious for corrupting memory and breaking plugins. Allium is engineered to safely handle `/core reload` without dropping runtime state:
-- **Timed Flight (TempFly)**: Balances of remaining flight time are safely checkpointed and resumed across reloads without resetting connected players to zero.
-- **Teleport Toggles**: Player `/tptoggle` preferences are persisted and reloaded from storage.
-- **Vanish States**: Vanished players remain properly concealed throughout the reload.
-- **Inventory Snapshots**: Asynchronous snapshot workers are flushed and synchronized with the database pool before any reload or shutdown.
+Configured in `plugins/Allium/autorestart.yml` (managed with `/autorestart` and `/voterestart`):
+- Fixed wall-clock restart times in a configured timezone (`UTC`, etc.)
+- Pre-commands (`save-all`) run before shutdown
+- Configurable countdown broadcasts and Discord warning announcements
+
+---
+
+## 4. Command Hiding (`plugins/Allium/hide.yml`)
+
+Independently controls command execution and tab-completion visibility per permission group, with unsafe-command blocking (`plugins`, `pl`, `version`, etc.) and namespaced command filtering.
+
+---
+
+## 5. Regenerating Explosions (`plugins/Allium/explosions.yml`)
+
+Regenerates blocks broken by creepers, ghast fireballs, `/antioch`, `/fireball`, `/explode`, and related commands after a configurable delay — restoring container contents, torches, signs, doors, and falling blocks cleanly in bottom-up order, even across server restarts or crashes.
+
+---
+
+## 6. Alt Detection & World Pregeneration
+
+- **Alt Detection**: Tracks IP history and assigns configured alt groups via LuckPerms; manage exemptions with `/altexempt <add|remove|list> [player]`.
+- **World Pregeneration (`/pregen`)**: Provided by the official **Ores** addon (`Addon-Ores-1.0.0.jar`, configured in `plugins/Ores/config.yml`).
