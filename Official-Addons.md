@@ -4,16 +4,22 @@ Allium v1.0.0 moves specialized gameplay features into modular official addons b
 
 ---
 
-## Installing Addons
+## Installing & Managing Addons
 
 1. Place `Allium-1.0.0.jar` in your server's top-level `plugins/` folder.
-2. Place any desired addon jars inside **`plugins/Allium/addons/`**:
-   - `Addon-Crops-1.0.0.jar`
-   - `Addon-Curios-1.0.0.jar`
-   - `Addon-Ores-1.0.0.jar`
-   - `Addon-PartyLocator-1.0.0.jar`
-   - `Addon-SpawnerCraft-1.0.0.jar`
-3. Restart the server. Allium automatically discovers, validates API compatibility, enables each addon, and merges addon resource packs when `resource-pack.owner` is `standalone` or `rpm-export`.
+2. Install official addons in **`plugins/Allium/addons/`** using any of three methods:
+   - **In-game / Console**: Run `/allium addon download <addon>` (tab-completes uninstalled official addons from GitHub Releases, sets `addons.enabled.<addon>: true` in `config.yml`, then restart the server).
+   - **Auto-download via `config.yml`**: Set `addons.auto-download: true` and `addons.enabled.<addon>: true` in `plugins/Allium/config.yml`, then start/restart the server.
+   - **Manual**: Drop any `Addon-<Name>-1.0.0.jar` into `plugins/Allium/addons/` and ensure `addons.enabled.<name>: true` in `config.yml`.
+3. Toggle installed addons without removing their jars using `/allium addon disable <addon>` or `/allium addon enable <addon>` (requires a restart), or inspect status with `/allium addon list`.
+4. Allium automatically discovers enabled addons, validates API compatibility, and merges their bundled resource packs when `resource-pack.owner` is `standalone` or `rpm-export`.
+
+Available official addons:
+- `Addon-Crops-1.0.0.jar` (`crops`)
+- `Addon-Curios-1.0.0.jar` (`curios`)
+- `Addon-Ores-1.0.0.jar` (`ores`)
+- `Addon-PartyLocator-1.0.0.jar` (`partylocator`)
+- `Addon-SpawnerCraft-1.0.0.jar` (`spawnercraft`)
 
 > [!NOTE]
 > Addon jars must stay in `plugins/Allium/addons/`, **not** directly in `plugins/`. Each addon still stores its own configuration under `plugins/<AddonName>/config.yml`.

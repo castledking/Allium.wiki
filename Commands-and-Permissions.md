@@ -174,6 +174,7 @@ Allium features a comprehensive, modern command suite designed to replace legacy
 ### `/allium` (Core Administrative Command)
 - `/allium reload` — Reloads Allium configuration files, signs, chat, tools, kits, worth, hide, explosions, autorestart, ModGuard, and language files without resetting player runtime state.
 - `/allium version` — Displays the running Allium version and loaded official addons.
+- `/allium addon <list|download|enable|disable> [addon]` — Lists addons, downloads uninstalled official addons from GitHub Releases (enabling them in `config.yml`; restart required), or toggles installed addons on/off in `config.yml` without deleting their jars (`allium.addon`, default: op).
 - `/allium modguard reload` — Reloads `plugins/Allium/modguard.yml` (`modguard.notify` / op).
 - `/allium modguard alerts [on|off]` — Toggles in-game ModGuard staff alerts (`modguard.notify`).
 - `/allium import essentials [apply <run>]` — Dry-run and fenced import from `plugins/Essentials/` (balances, homes, warps, spawns, logouts, mail, nicknames, ignores, preferences, jails, mutes, account names, `enabledSigns`, and automatic Essentials sign adoption).
